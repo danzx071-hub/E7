@@ -1,0 +1,6 @@
+{
+  "name": "Epic Seven Ultimate Optimizer",
+  "description": "Build Smarter. Optimize Everything. Dominate Epic Seven — Advanced gear optimizer, hero database, Build AI, equipment analyzer, simulator, and meta tracker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
