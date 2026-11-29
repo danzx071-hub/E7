@@ -86,27 +86,30 @@ fun HeroesScreen(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "${filteredHeroes.size} / ${catalogHeroes.size} heróis (Base Fribbels)",
                     style = MaterialTheme.typography.labelMedium,
-                    color = E7Gold
+                    color = E7Gold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 TextButton(
                     onClick = onRefreshCatalog,
                     enabled = !isSyncingHeroes,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     if (isSyncingHeroes) {
                         CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = E7TechBlue)
                         Spacer(Modifier.width(6.dp))
-                        Text("Sincronizando...", style = MaterialTheme.typography.labelSmall, color = E7TechBlue)
+                        Text("Sincronizando...", style = MaterialTheme.typography.labelSmall, color = E7TechBlue, maxLines = 1, softWrap = false)
                     } else {
                         Icon(Icons.Filled.Refresh, contentDescription = "Sincronizar Heróis", modifier = Modifier.size(16.dp), tint = E7TechBlue)
                         Spacer(Modifier.width(4.dp))
-                        Text("Atualizar Base", style = MaterialTheme.typography.labelSmall, color = E7TechBlue)
+                        Text("Atualizar Base", style = MaterialTheme.typography.labelSmall, color = E7TechBlue, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -188,7 +191,7 @@ fun HeroesScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -366,28 +369,31 @@ fun HeroDetailScreen(
                             Button(
                                 onClick = { onOptimizeHero(hero.id) },
                                 modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = E7TechBlue, contentColor = E7BgPrimary)
                             ) {
                                 Icon(Icons.Filled.Tune, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Otimizar")
+                                Text("Otimizar", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             Button(
                                 onClick = { onBuildAiHero(hero.id) },
                                 modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = E7MysticPurple, contentColor = E7BgPrimary)
                             ) {
                                 Icon(Icons.Filled.AutoAwesome, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Build AI")
+                                Text("Build AI", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { onSimulateHero(hero.id) },
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                             ) {
                                 Icon(Icons.Filled.Science, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Simular")
+                                Text("Simular", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

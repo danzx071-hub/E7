@@ -608,8 +608,8 @@ fun AccountManagerScreen(
             item {
                 GlassCard {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Substituir inventário atual ao importar", style = MaterialTheme.typography.bodySmall, color = E7TextPrimary)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Substituir inventário atual ao importar", style = MaterialTheme.typography.bodySmall, color = E7TextPrimary, modifier = Modifier.weight(1f))
                             Switch(checked = replaceOnImport, onCheckedChange = { replaceOnImport = it })
                         }
                         Button(
@@ -797,8 +797,8 @@ fun SettingsScreen(
             item {
                 GlassCard {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Notificações de Otimização", style = MaterialTheme.typography.bodyMedium, color = E7TextPrimary)
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("Notificações de Otimização", style = MaterialTheme.typography.bodyMedium, color = E7TextPrimary, modifier = Modifier.weight(1f))
                             Switch(checked = prefs.notificationsEnabled, onCheckedChange = onToggleNotifications)
                         }
                         OutlinedButton(onClick = onReplayTutorial, modifier = Modifier.fillMaxWidth()) {

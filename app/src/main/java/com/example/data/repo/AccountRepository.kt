@@ -1,5 +1,6 @@
 package com.example.data.repo
 
+import androidx.room.withTransaction
 import com.example.core.model.*
 import com.example.core.rules.EpicSevenRules
 import com.example.data.catalog.E7Catalog
@@ -27,13 +28,15 @@ class AccountRepository(private val db: AppDatabase) {
     private val historyDao = db.historyDao()
 
     suspend fun ensureSeeded() {
-        val existing = profileDao.getProfilesOnce()
-        if (existing.isEmpty()) {
-            val defaultProfile = StarterAccountSeeder.createDefaultProfile()
-            profileDao.upsertProfile(defaultProfile)
-            heroDao.upsertAllHeroes(StarterAccountSeeder.createStarterHeroes(defaultProfile.id))
-            gearDao.upsertAllGear(StarterAccountSeeder.createStarterGear(defaultProfile.id))
-            buildDao.upsertAllBuilds(StarterAccountSeeder.createStarterBuilds(defaultProfile.id))
+        db.withTransaction {
+            val existing = profileDao.getProfilesOnce()
+            if (existing.isEmpty()) {
+                val defaultProfile = StarterAccountSeeder.createDefaultProfile()
+                profileDao.upsertProfile(defaultProfile)
+                heroDao.upsertAllHeroes(StarterAccountSeeder.createStarterHeroes(defaultProfile.id))
+                gearDao.upsertAllGear(StarterAccountSeeder.createStarterGear(defaultProfile.id))
+                buildDao.upsertAllBuilds(StarterAccountSeeder.createStarterBuilds(defaultProfile.id))
+            }
         }
     }
 
@@ -86,21 +89,25 @@ class AccountRepository(private val db: AppDatabase) {
 
     suspend fun createProfile(name: String, server: String, seedStarter: Boolean): String {
         val id = "profile_${UUID.randomUUID().toString().take(8)}"
-        profileDao.upsertProfile(AccountProfileEntity(id, name.trim(), server.trim(), System.currentTimeMillis()))
-        if (seedStarter) {
-            heroDao.upsertAllHeroes(StarterAccountSeeder.createStarterHeroes(id))
-            gearDao.upsertAllGear(StarterAccountSeeder.createStarterGear(id))
-            buildDao.upsertAllBuilds(StarterAccountSeeder.createStarterBuilds(id))
+        db.withTransaction {
+            profileDao.upsertProfile(AccountProfileEntity(id, name.trim(), server.trim(), System.currentTimeMillis()))
+            if (seedStarter) {
+                heroDao.upsertAllHeroes(StarterAccountSeeder.createStarterHeroes(id))
+                gearDao.upsertAllGear(StarterAccountSeeder.createStarterGear(id))
+                buildDao.upsertAllBuilds(StarterAccountSeeder.createStarterBuilds(id))
+            }
         }
         return id
     }
 
     suspend fun deleteProfile(profileId: String) {
-        gearDao.deleteGearForProfile(profileId)
-        heroDao.deleteHeroesForProfile(profileId)
-        buildDao.deleteBuildsForProfile(profileId)
-        historyDao.deleteHistoryForProfile(profileId)
-        profileDao.deleteProfile(profileId)
+        db.withTransaction {
+            gearDao.deleteGearForProfile(profileId)
+            heroDao.deleteHeroesForProfile(profileId)
+            buildDao.deleteBuildsForProfile(profileId)
+            historyDao.deleteHistoryForProfile(profileId)
+            profileDao.deleteProfile(profileId)
+        }
     }
 
     suspend fun toggleHeroFavorite(hero: AccountHero) {
@@ -174,10 +181,12 @@ class AccountRepository(private val db: AppDatabase) {
         heroCatalogId: String,
         gearBySlot: Map<GearSlot, GearPiece>
     ) {
-        registerHeroToAccount(profileId, heroCatalogId)
-        gearDao.unequipHeroGear(profileId, heroCatalogId)
-        val updated = gearBySlot.values.map { it.copy(equippedHeroId = heroCatalogId).toEntity() }
-        gearDao.upsertAllGear(updated)
+        db.withTransaction {
+            registerHeroToAccount(profileId, heroCatalogId)
+            gearDao.unequipHeroGear(profileId, heroCatalogId)
+            val updated = gearBySlot.values.map { it.copy(equippedHeroId = heroCatalogId).toEntity() }
+            gearDao.upsertAllGear(updated)
+        }
     }
 
     suspend fun saveBuild(build: SavedBuild) {
@@ -217,22 +226,24 @@ class AccountRepository(private val db: AppDatabase) {
     ): ImportValidationResult {
         val result = FribbelsJsonSerializer.importFribbelsJson(rawJson, profileId)
         if (result.errors.isEmpty()) {
-            if (replaceExisting) {
-                gearDao.deleteGearForProfile(profileId)
-                heroDao.deleteHeroesForProfile(profileId)
-            }
-            if (result.heroes.isNotEmpty()) {
-                heroDao.upsertAllHeroes(
-                    result.heroes.map {
-                        AccountHeroEntity(
-                            it.id, it.profileId, it.heroCatalogId, it.level,
-                            it.imprintText, it.artifactId, it.artifactLevel, it.isFavorite, it.notes
-                        )
-                    }
-                )
-            }
-            if (result.gearPieces.isNotEmpty()) {
-                gearDao.upsertAllGear(result.gearPieces.map { it.toEntity() })
+            db.withTransaction {
+                if (replaceExisting) {
+                    gearDao.deleteGearForProfile(profileId)
+                    heroDao.deleteHeroesForProfile(profileId)
+                }
+                if (result.heroes.isNotEmpty()) {
+                    heroDao.upsertAllHeroes(
+                        result.heroes.map {
+                            AccountHeroEntity(
+                                it.id, it.profileId, it.heroCatalogId, it.level,
+                                it.imprintText, it.artifactId, it.artifactLevel, it.isFavorite, it.notes
+                            )
+                        }
+                    )
+                }
+                if (result.gearPieces.isNotEmpty()) {
+                    gearDao.upsertAllGear(result.gearPieces.map { it.toEntity() })
+                }
             }
         }
         return result
@@ -336,12 +347,12 @@ class AccountRepository(private val db: AppDatabase) {
         val raw = GearPiece(
             id = id,
             profileId = profileId,
-            slot = GearSlot.valueOf(slot),
-            set = GearSet.valueOf(gearSet),
-            rarity = GearRarity.valueOf(rarity),
+            slot = runCatching { GearSlot.valueOf(slot) }.getOrDefault(GearSlot.WEAPON),
+            set = runCatching { GearSet.valueOf(gearSet) }.getOrDefault(GearSet.SPEED),
+            rarity = runCatching { GearRarity.valueOf(rarity) }.getOrDefault(GearRarity.EPIC),
             enhanceLevel = enhanceLevel,
             itemLevel = itemLevel,
-            mainStatType = StatType.valueOf(mainStatType),
+            mainStatType = runCatching { StatType.valueOf(mainStatType) }.getOrDefault(StatType.ATK),
             mainStatValue = mainStatValue,
             substats = subs,
             locked = locked,

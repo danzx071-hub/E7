@@ -215,7 +215,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Gear scan failed", e)
-                _gearScanState.value = GearScanUiState.Error(e.localizedMessage ?: "Não foi possível ler o print do equipamento.")
+                val rawMsg = e.localizedMessage ?: "Não foi possível ler o print do equipamento."
+                val msg = if (rawMsg.contains("Default FirebaseApp is not initialized", ignoreCase = true)) {
+                    "Firebase não inicializado neste APK: confirme que o arquivo app/google-services.json foi enviado ao GitHub antes de gerar o APK.\n($rawMsg)"
+                } else {
+                    rawMsg
+                }
+                _gearScanState.value = GearScanUiState.Error(msg)
             }
         }
     }
@@ -497,7 +503,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Build AI failed", e)
-                _buildAiState.value = BuildAiUiState.Error(e.localizedMessage ?: "Falha na comunicação com Build AI.")
+                val rawMsg = e.localizedMessage ?: "Falha na comunicação com Build AI."
+                val msg = if (rawMsg.contains("Default FirebaseApp is not initialized", ignoreCase = true)) {
+                    "Firebase não inicializado neste APK: confirme que o arquivo app/google-services.json foi enviado ao GitHub antes de gerar o APK.\n($rawMsg)"
+                } else {
+                    rawMsg
+                }
+                _buildAiState.value = BuildAiUiState.Error(msg)
             }
         }
     }

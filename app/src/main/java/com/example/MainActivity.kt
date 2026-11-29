@@ -244,7 +244,7 @@ fun EpicSevenOptimizerApp(viewModel: MainViewModel) {
             NavHost(
                 navController = navController,
                 startDestination = Routes.HOME,
-                modifier = Modifier.padding(innerPadding)
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
             ) {
                 composable(Routes.HOME) {
                     DashboardScreen(

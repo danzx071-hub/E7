@@ -90,6 +90,7 @@ fun EquipmentScreen(
 
     Scaffold(
         containerColor = E7BgPrimary,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             Column(
                 horizontalAlignment = Alignment.End,
@@ -135,46 +136,45 @@ fun EquipmentScreen(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text("EQUIPMENT ANALYZER", style = MaterialTheme.typography.titleSmall, color = E7Gold)
+                    Text(
+                        text = "${analyses.size} itens • ${trashReports.size} candidatos a descarte",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = E7TextSecondary
+                    )
+                }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("EQUIPMENT ANALYZER", style = MaterialTheme.typography.titleSmall, color = E7Gold)
-                        Text(
-                            text = "${analyses.size} itens • ${trashReports.size} candidatos a descarte",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = E7TextSecondary
-                        )
+                    Button(
+                        onClick = {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = gearScanState !is GearScanUiState.Scanning,
+                        colors = ButtonDefaults.buttonColors(containerColor = E7MysticPurple, contentColor = E7TextPrimary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f).testTag("scan_gear_ai_button")
+                    ) {
+                        Icon(Icons.Filled.DocumentScanner, null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Ler Print (IA)", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(
-                            onClick = {
-                                photoPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            enabled = gearScanState !is GearScanUiState.Scanning,
-                            colors = ButtonDefaults.buttonColors(containerColor = E7MysticPurple, contentColor = E7TextPrimary),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier.testTag("scan_gear_ai_button")
+                    if (trashReports.isNotEmpty()) {
+                        OutlinedButton(
+                            onClick = { showTrashConfirmDialog = true },
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = E7Red),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f).testTag("trash_cleanup_button")
                         ) {
-                            Icon(Icons.Filled.DocumentScanner, null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Ler Print (IA)", style = MaterialTheme.typography.labelMedium)
-                        }
-                        if (trashReports.isNotEmpty()) {
-                            OutlinedButton(
-                                onClick = { showTrashConfirmDialog = true },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = E7Red),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                                modifier = Modifier.testTag("trash_cleanup_button")
-                            ) {
-                                Icon(Icons.Filled.DeleteSweep, null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("${strings.trashCleanup} (${trashReports.size})", style = MaterialTheme.typography.labelMedium)
-                            }
+                            Icon(Icons.Filled.DeleteSweep, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("${strings.trashCleanup} (${trashReports.size})", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -266,7 +266,7 @@ fun EquipmentScreen(
 
             if (filtered.isEmpty()) {
                 Box(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -288,8 +288,8 @@ fun EquipmentScreen(
                 }
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(filtered, key = { it.piece.id }) { report ->
@@ -354,35 +354,51 @@ fun EquipmentScreen(
                     report.bestHeroCandidates.forEach { (hero, pct) ->
                         Text("• ${hero.name} ($pct% compatível)", style = MaterialTheme.typography.bodySmall, color = E7TextSecondary)
                     }
+                    HorizontalDivider(color = E7BorderSubtle)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                editingGearPiece = piece
+                                editorScanNotes = null
+                                inspectedReport = null
+                                showGearEditor = true
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Text("Editar", color = E7TechBlue, maxLines = 1)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                onToggleLock(piece)
+                                inspectedReport = null
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Text(if (piece.locked) "Destravar" else "Travar", maxLines = 1)
+                        }
+                        if (!piece.locked) {
+                            OutlinedButton(
+                                onClick = {
+                                    onDeleteGearPieces(listOf(piece.id))
+                                    inspectedReport = null
+                                },
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                            ) {
+                                Text("Excluir", color = E7Red, maxLines = 1)
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TextButton(onClick = {
-                        editingGearPiece = piece
-                        editorScanNotes = null
-                        inspectedReport = null
-                        showGearEditor = true
-                    }) {
-                        Text("Editar", color = E7TechBlue)
-                    }
-                    TextButton(onClick = {
-                        onToggleLock(piece)
-                        inspectedReport = null
-                    }) {
-                        Text(if (piece.locked) "Desbloquear" else "Bloquear")
-                    }
-                    if (!piece.locked) {
-                        TextButton(onClick = {
-                            onDeleteGearPieces(listOf(piece.id))
-                            inspectedReport = null
-                        }) {
-                            Text("Excluir", color = E7Red)
-                        }
-                    }
-                    Button(onClick = { inspectedReport = null }) {
-                        Text("Fechar")
-                    }
+                Button(onClick = { inspectedReport = null }) {
+                    Text("Fechar")
                 }
             }
         )

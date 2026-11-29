@@ -1,6 +1,7 @@
 package com.example.data.local
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "account_profiles")
@@ -11,7 +12,13 @@ data class AccountProfileEntity(
     val createdAt: Long
 )
 
-@Entity(tableName = "gear_pieces")
+@Entity(
+    tableName = "gear_pieces",
+    indices = [
+        Index(value = ["profileId"]),
+        Index(value = ["profileId", "equippedHeroId"])
+    ]
+)
 data class GearPieceEntity(
     @PrimaryKey val id: String,
     val profileId: String,
@@ -27,7 +34,10 @@ data class GearPieceEntity(
     val equippedHeroId: String?
 )
 
-@Entity(tableName = "account_heroes")
+@Entity(
+    tableName = "account_heroes",
+    indices = [Index(value = ["profileId"])]
+)
 data class AccountHeroEntity(
     @PrimaryKey val id: String,
     val profileId: String,
@@ -40,7 +50,10 @@ data class AccountHeroEntity(
     val notes: String
 )
 
-@Entity(tableName = "saved_builds")
+@Entity(
+    tableName = "saved_builds",
+    indices = [Index(value = ["profileId"])]
+)
 data class SavedBuildEntity(
     @PrimaryKey val id: String,
     val profileId: String,
@@ -61,7 +74,10 @@ data class SavedBuildEntity(
     val createdAt: Long
 )
 
-@Entity(tableName = "optimization_history")
+@Entity(
+    tableName = "optimization_history",
+    indices = [Index(value = ["profileId"])]
+)
 data class OptimizationHistoryEntity(
     @PrimaryKey val id: String,
     val profileId: String,
