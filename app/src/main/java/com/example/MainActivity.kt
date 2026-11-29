@@ -95,6 +95,7 @@ fun EpicSevenOptimizerApp(viewModel: MainViewModel) {
     val optProgress by viewModel.optimizerProgress.collectAsStateWithLifecycle()
     val batchStatus by viewModel.batchOptimizeStatus.collectAsStateWithLifecycle()
     val buildAiState by viewModel.buildAiState.collectAsStateWithLifecycle()
+    val gearScanState by viewModel.gearScanState.collectAsStateWithLifecycle()
     val simulatorState by viewModel.simulatorState.collectAsStateWithLifecycle()
     val comparisonPair by viewModel.comparisonPair.collectAsStateWithLifecycle()
     val importResult by viewModel.importResult.collectAsStateWithLifecycle()
@@ -363,7 +364,11 @@ fun EpicSevenOptimizerApp(viewModel: MainViewModel) {
 
                 composable(Routes.EQUIPMENT) {
                     EquipmentScreen(
+                        catalogHeroes = catalogHeroes,
                         analyses = analyses,
+                        gearScanState = gearScanState,
+                        onScanGearFromUri = viewModel::scanGearFromUri,
+                        onResetGearScan = viewModel::resetGearScan,
                         onToggleLock = viewModel::toggleGearLock,
                         onSaveGearPiece = viewModel::saveGearPiece,
                         onDeleteGearPieces = viewModel::deleteGearPieces
@@ -417,7 +422,10 @@ fun EpicSevenOptimizerApp(viewModel: MainViewModel) {
                         onDeleteProfile = viewModel::deleteProfile,
                         onImportJson = viewModel::importJson,
                         onExportJson = viewModel::exportActiveProfileJson,
-                        onClearImportResult = viewModel::clearImportResult
+                        onClearImportResult = viewModel::clearImportResult,
+                        onOpenGearScanner = {
+                            navController.navigate(Routes.EQUIPMENT) { launchSingleTop = true }
+                        }
                     )
                 }
 

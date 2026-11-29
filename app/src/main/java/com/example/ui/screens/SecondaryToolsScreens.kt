@@ -482,7 +482,8 @@ fun AccountManagerScreen(
     onDeleteProfile: (String) -> Unit,
     onImportJson: (String, Boolean) -> Unit,
     onExportJson: suspend () -> String,
-    onClearImportResult: () -> Unit
+    onClearImportResult: () -> Unit,
+    onOpenGearScanner: () -> Unit
 ) {
     BackHandler { onBack() }
     val strings = LocalAppStrings.current
@@ -564,6 +565,34 @@ fun AccountManagerScreen(
                             IconButton(onClick = { onDeleteProfile(p.id) }) {
                                 Icon(Icons.Filled.DeleteOutline, "Delete Profile", tint = E7Red)
                             }
+                        }
+                    }
+                }
+            }
+
+            item {
+                SectionHeader(
+                    title = "MONTAR CONTA PELO CELULAR (SEM PC)",
+                    subtitle = "Crie um perfil limpo acima e importe seus itens por print do jogo."
+                )
+            }
+
+            item {
+                GlassCard(borderColor = E7MysticPurple) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "Adicione seus equipamentos tirando print no Epic Seven e deixando a IA preencher todos os atributos automaticamente.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = E7TextSecondary
+                        )
+                        Button(
+                            onClick = onOpenGearScanner,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = E7MysticPurple, contentColor = E7TextPrimary)
+                        ) {
+                            Icon(Icons.Filled.DocumentScanner, null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Cadastrar Equipamentos / Ler Print (IA)")
                         }
                     }
                 }

@@ -1,6 +1,7 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,8 @@ import com.example.core.optimizer.GearOptimizerEngine
 import com.example.core.rules.EpicSevenRules
 import com.example.data.ai.BuildAiRepository
 import com.example.data.ai.BuildAiUiState
+import com.example.data.ai.GearScanUiState
+import com.example.data.ai.GearScannerRepository
 import com.example.data.catalog.E7Catalog
 import com.example.data.io.ImportValidationResult
 import com.example.data.local.AppDatabase
@@ -44,6 +47,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val heroImageRepo = HeroImageRepository(application)
     private val optimizerEngine = GearOptimizerEngine()
     private val buildAiRepo = BuildAiRepository()
+    private val gearScannerRepo = GearScannerRepository()
 
     val heroImageMap: StateFlow<Map<String, String>> = heroImageRepo.heroImageMap
     val catalogHeroes: StateFlow<List<HeroCatalogEntry>> = E7Catalog.heroesFlow
@@ -104,6 +108,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _buildAiState = MutableStateFlow<BuildAiUiState>(BuildAiUiState.Idle)
     val buildAiState: StateFlow<BuildAiUiState> = _buildAiState.asStateFlow()
+
+    private val _gearScanState = MutableStateFlow<GearScanUiState>(GearScanUiState.Idle)
+    val gearScanState: StateFlow<GearScanUiState> = _gearScanState.asStateFlow()
 
     private val _simulatorState = MutableStateFlow(SimulatorState())
     val simulatorState: StateFlow<SimulatorState> = _simulatorState.asStateFlow()
@@ -186,9 +193,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveGearPiece(piece: GearPiece) = viewModelScope.launch {
-        val withProfile = piece.copy(profileId = preferences.value.activeProfileId)
+        val profileId = preferences.value.activeProfileId
+        piece.equippedHeroId?.let { heroId ->
+            accountRepo.registerHeroToAccount(profileId, heroId)
+        }
+        val withProfile = piece.copy(profileId = profileId)
         accountRepo.upsertGearPiece(withProfile)
         _snackbarMessage.tryEmit("Equipamento salvo.")
+    }
+
+    fun scanGearFromUri(uri: Uri) {
+        viewModelScope.launch {
+            _gearScanState.value = GearScanUiState.Scanning
+            try {
+                val draft = gearScannerRepo.scanGearScreenshot(getApplication(), uri)
+                _gearScanState.value = GearScanUiState.Success(draft)
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Gear scan timed out", e)
+                _gearScanState.value = GearScanUiState.Error("A leitura do print expirou após 60 segundos. Tente novamente.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Gear scan failed", e)
+                _gearScanState.value = GearScanUiState.Error(e.localizedMessage ?: "Não foi possível ler o print do equipamento.")
+            }
+        }
+    }
+
+    fun resetGearScan() {
+        _gearScanState.value = GearScanUiState.Idle
     }
 
     fun deleteGearPieces(ids: List<String>) = viewModelScope.launch {
